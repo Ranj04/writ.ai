@@ -32,7 +32,6 @@ class AnthropicDecisionExtractor:
         response = self._client.messages.create(
             model=self._model,
             max_tokens=1200,
-            temperature=0,
             messages=[
                 {
                     "role": "user",
