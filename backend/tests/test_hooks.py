@@ -31,7 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 HOOKS_DIR = REPO_ROOT / "hooks"
 
 ALLOW_WORD = "allow"
-SECRET = "sk-super-secret-token-do-not-transmit"
+SECRET = "test-hook-secret"
 
 
 def _load_hook_module(name: str) -> ModuleType:
