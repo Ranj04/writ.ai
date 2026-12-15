@@ -476,3 +476,15 @@ def test_event_envelope_carries_its_originating_correlation_id() -> None:
         "data": {"run_id": "RUN-27", "state": "REPLAN"},
         "correlation_id": CORRELATION_ID,
     }
+
+
+@pytest.mark.parametrize("client_logger", ["httpx", "httpx2"])
+def test_http_client_request_lines_are_silenced(
+    monkeypatch: pytest.MonkeyPatch, client_logger: str
+) -> None:
+    # Both httpx and httpx2 log raw request URLs at INFO; either can be installed.
+    logger = logging.getLogger(client_logger)
+    monkeypatch.setattr(support, "_logging_configured", False)
+    monkeypatch.setattr(logger, "level", logging.INFO)
+    support.configure_logging()
+    assert not logger.isEnabledFor(logging.INFO)

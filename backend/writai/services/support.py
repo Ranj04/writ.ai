@@ -74,7 +74,10 @@ def configure_logging() -> None:
         handler.addFilter(_CorrelationIdFilter())
         handler.setFormatter(logging.Formatter(log_format))
     # httpx logs raw request URLs at INFO, including workspace IDs and unmatched paths.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    # httpx2 (pulled in by anthropic 2, and preferred by Starlette's TestClient when
+    # installed) logs the same lines under its own logger name.
+    for client_logger in ("httpx", "httpx2"):
+        logging.getLogger(client_logger).setLevel(logging.WARNING)
     # The sanitised request line deliberately replaces uvicorn's access line: its raw
     # path carries workspace IDs, while this service logs the registered route template.
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
