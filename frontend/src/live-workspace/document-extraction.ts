@@ -1,20 +1,11 @@
 import type { WorkspaceImportDocument } from "./model";
 import { createWorkspaceRun } from "./sample";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import {
+  isImageDocument,
+  isSupportedDocument,
+} from "./document-import";
 
-const DOCUMENT_SUFFIXES = new Set([
-  "md",
-  "markdown",
-  "txt",
-  "pdf",
-  "docx",
-  "png",
-  "jpg",
-  "jpeg",
-  "webp",
-]);
-
-const IMAGE_SUFFIXES = new Set(["png", "jpg", "jpeg", "webp"]);
+export { isImageDocument, isSupportedDocument } from "./document-import";
 
 const SECTION_ALIASES: Record<string, string> = {
   project: "project",
@@ -116,32 +107,6 @@ const JIRA_TASK_PROFILES: readonly JiraTaskProfile[] = [
     requirements: { write_access: true },
   },
 ];
-
-export const DOCUMENT_TEMPLATE = `# Project name
-
-## Approved decision
-Describe the current company rule that governs this work.
-
-## Ticket
-Describe the engineering outcome being requested.
-
-## Specification
-Describe the requirements the implementation must satisfy.
-
-## Tasks
-- First engineering task
-- Second engineering task
-
-## Agent plan
-- First action the coding agent will take
-- Second action the coding agent will take
-
-## Assigned coding agent
-Coding Agent
-
-## Approver role
-engineering-admin
-`;
 
 function blankSections(): DocumentSections {
   return {
@@ -493,16 +458,6 @@ function tryExtractJiraWorkspaceDraft(
   };
 }
 
-export function isSupportedDocument(filename: string): boolean {
-  const suffix = filename.split(".").pop()?.toLowerCase() ?? "";
-  return DOCUMENT_SUFFIXES.has(suffix);
-}
-
-export function isImageDocument(filename: string): boolean {
-  const suffix = filename.split(".").pop()?.toLowerCase() ?? "";
-  return IMAGE_SUFFIXES.has(suffix);
-}
-
 export function validateImageDimensions(
   width: number,
   height: number,
@@ -593,7 +548,10 @@ export async function readDocumentText(
     }
   }
   if (suffix === "pdf") {
-    const pdfjs = await import("pdfjs-dist");
+    const [pdfjs, { default: pdfWorkerUrl }] = await Promise.all([
+      import("pdfjs-dist"),
+      import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+    ]);
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     const data = new Uint8Array(await file.arrayBuffer());
     const pdf = await pdfjs.getDocument({ data, useWorkerFetch: false }).promise;

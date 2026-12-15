@@ -33,13 +33,10 @@ import {
   workspaceVerificationReport,
 } from "./state";
 import {
-  confirmExtractedWorkspaceDraft,
   DOCUMENT_TEMPLATE,
-  extractWorkspaceDraft,
   isImageDocument,
   isSupportedDocument,
-  readDocumentText,
-} from "./document-extraction";
+} from "./document-import";
 import { ValidationSummary } from "./components/ValidationSummary";
 import {
   WorkspaceActivity,
@@ -273,7 +270,9 @@ export function LiveWorkspace({
         );
         const document =
           extractedDraft && draftReviewed
-            ? confirmExtractedWorkspaceDraft(parsed)
+            ? (await import("./document-extraction")).confirmExtractedWorkspaceDraft(
+                parsed,
+              )
             : parsed;
         const result = await importWorkspaceWithConflictRetry(
           client,
@@ -362,23 +361,25 @@ export function LiveWorkspace({
       ? file
           .text()
           .then((text) => ({ text, extractionConfidence: undefined }))
-      : readDocumentText(file, ({ status, progress }) => {
-          if (
-            fileReadIdRef.current !== readId ||
-            !isImageDocument(file.name)
-          ) {
-            return;
-          }
-          const percent = Math.round(progress * 100);
-          const updateKey = `${status}:${Math.floor(percent / 10)}`;
-          if (updateKey === lastOcrUpdate) return;
-          lastOcrUpdate = updateKey;
-          setLocalUpdate({
-            title: `Reading text from ${file.name}`,
-            detail: `${status.replaceAll("_", " ")}${percent > 0 ? ` · ${percent}%` : ""}. The image stays in your browser.`,
-          });
-        }))
-      .then(({ text, extractionConfidence }) => {
+      : import("./document-extraction").then(({ readDocumentText }) =>
+          readDocumentText(file, ({ status, progress }) => {
+            if (
+              fileReadIdRef.current !== readId ||
+              !isImageDocument(file.name)
+            ) {
+              return;
+            }
+            const percent = Math.round(progress * 100);
+            const updateKey = `${status}:${Math.floor(percent / 10)}`;
+            if (updateKey === lastOcrUpdate) return;
+            lastOcrUpdate = updateKey;
+            setLocalUpdate({
+              title: `Reading text from ${file.name}`,
+              detail: `${status.replaceAll("_", " ")}${percent > 0 ? ` · ${percent}%` : ""}. The image stays in your browser.`,
+            });
+          }),
+        ))
+      .then(async ({ text, extractionConfidence }) => {
         if (fileReadIdRef.current !== readId) return;
         try {
           if (structured) {
@@ -394,6 +395,9 @@ export function LiveWorkspace({
               tone: "positive",
             });
           } else {
+            const { extractWorkspaceDraft } = await import(
+              "./document-extraction"
+            );
             const extracted = extractWorkspaceDraft(
               text,
               file.name,
