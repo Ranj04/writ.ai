@@ -168,6 +168,29 @@ def test_verified_supported_event_requires_documented_identifiers() -> None:
         )
 
 
+def test_verified_malformed_json_has_sanitized_payload_error() -> None:
+    delivered_at = datetime.now(UTC)
+    body = b"not-json"
+    headers = {
+        "svix-id": "evt-malformed-json",
+        "svix-timestamp": str(int(delivered_at.timestamp())),
+        "svix-signature": Webhook(WEBHOOK_SECRET).sign(
+            "evt-malformed-json",
+            delivered_at,
+            body.decode(),
+        ),
+    }
+
+    with pytest.raises(
+        HexclaveWebhookPayloadError,
+        match="^Hexclave returned an invalid webhook payload\\.$",
+    ):
+        SvixHexclaveWebhookVerifier(secret=WEBHOOK_SECRET).verify(
+            body=body,
+            headers=headers,
+        )
+
+
 def test_verifier_accepts_legacy_headers_but_rejects_conflicting_aliases() -> None:
     body, svix_headers = _signed_delivery(
         "team_membership.deleted",

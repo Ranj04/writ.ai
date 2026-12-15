@@ -174,7 +174,7 @@ class SvixHexclaveWebhookVerifier:
         timestamp = _header(headers, "svix-timestamp", "webhook-timestamp")
         _header(headers, "svix-signature", "webhook-signature")
         try:
-            payload = self._webhook.verify(
+            self._webhook.verify(
                 body,
                 _verification_headers(headers),
             )
@@ -184,7 +184,7 @@ class SvixHexclaveWebhookVerifier:
             ) from exc
 
         try:
-            envelope = _HexclaveEnvelope.model_validate(payload)
+            envelope = _HexclaveEnvelope.model_validate_json(body)
         except ValidationError as exc:
             raise HexclaveWebhookPayloadError(
                 "Hexclave returned an invalid webhook payload."
