@@ -168,7 +168,12 @@ print("CORR=" + r.headers["X-Correlation-ID"])
     completed = subprocess.run(
         [sys.executable, "-c", script],
         cwd=REPO_ROOT,
-        env={"PYTHONPATH": str(REPO_ROOT / "backend"), "PATH": "/usr/bin:/bin"},
+        env={
+            "PYTHONPATH": str(REPO_ROOT / "backend"),
+            "PATH": "/usr/bin:/bin",
+            # A local service process; unset WRITAI_ENV now means production.
+            "WRITAI_DEFAULT_ENV": "development",
+        },
         capture_output=True,
         text=True,
         timeout=120,

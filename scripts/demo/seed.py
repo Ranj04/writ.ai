@@ -36,6 +36,9 @@ os.environ["WRITAI_WORKSPACE_STORE"] = str(STORE)
 # so the demo needs one on both sides. Local-only, and never a real secret.
 DEMO_HOOK_API_KEY = "writai-demo-hook-key"
 os.environ.setdefault("WRITAI_HOOK_API_KEY", DEMO_HOOK_API_KEY)
+# A demo seed is local development. config.py treats an unset WRITAI_ENV as
+# production; this applies only when WRITAI_ENV is absent from the shell and .env.
+os.environ.setdefault("WRITAI_DEFAULT_ENV", "development")
 
 import uvicorn  # noqa: E402
 import yaml  # noqa: E402

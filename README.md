@@ -488,12 +488,16 @@ authority; the second bullet below is about them.
   runtime the open `/authorize` route evaluates plans against
   (`backend/writai/services/authority_api.py:1696`). The gate is open by default in development:
   the flag defaults to on whenever `WRITAI_ENV` is one of the demo environments and the graph
-  backend is `memory` (`backend/writai/config.py:83` and `backend/writai/config.py:95`), and
-  `WRITAI_ENV` itself defaults to `development` (`backend/writai/config.py:33`). So on a fresh
-  clone, anyone who can reach the authority port can ingest an approved decision nobody approved.
+  backend is `memory` (`backend/writai/config.py:100` and `backend/writai/config.py:112`), and
+  the local entry points (`make demo`, `make stack`, `make authority|agent|executor`,
+  `scripts/run_*.sh` and the `scripts/demo/` harness) fill in `WRITAI_ENV=development` whenever it
+  is not set in the shell or `.env`. So on a fresh clone started that way, anyone who can reach
+  the authority port can ingest an approved decision nobody approved. A process started any other
+  way with no `WRITAI_ENV` at all is treated as `production` (`_resolve_environment` in
+  `backend/writai/config.py`), so the gate is closed and the secret guard is on.
   What closes it: `WRITAI_ENV=production`, or any value outside the demo set
-  (`backend/writai/config.py:51`), makes the route answer `403 FIXTURE_INGEST_DISABLED`, and
-  `require_production_secrets` (`backend/writai/config.py:273`) refuses to boot such a
+  (`backend/writai/config.py:68`), makes the route answer `403 FIXTURE_INGEST_DISABLED`, and
+  `require_production_secrets` (`backend/writai/config.py:290`) refuses to boot such a
   deployment on a published placeholder signing secret, so the closed gate cannot be paired with
   the public key. `backend/tests/review/test_pr2_trust_boundary.py` pins both states of the gate.
 - **What is deliberately open, and why.** 23 routes carry no guard: 7 on the authority service
@@ -537,8 +541,8 @@ authority; the second bullet below is about them.
 
 ## Known limits
 
-- **The default signing secret.** The default at `backend/writai/config.py:103` comes from the
-  repository-published constant at `backend/writai/config.py:44`. It is the HMAC key accepted for
+- **The default signing secret.** The default at `backend/writai/config.py:120` comes from the
+  repository-published constant at `backend/writai/config.py:61`. It is the HMAC key accepted for
   every `SignedGrant`, with only non-emptiness validated (`backend/writai/grants.py:13-17`); the
   derivation key for the internal-service capability that gates authority write routes
   (`backend/writai/services/support.py:177`, enforced at
@@ -549,7 +553,7 @@ authority; the second bullet below is about them.
 - **The enforcement hot path.** The JSON store is reparsed on every `get()`
   (`backend/writai/workspaces/repository.py:108`) through the `PreToolUse` assignment gateway
   (`backend/writai/workspaces/session_enforcement.py:246`), behind a three-second fail-open hook
-  (`backend/writai/config.py:212`). As the store grows, degradation can therefore become silent
+  (`backend/writai/config.py:229`). As the store grows, degradation can therefore become silent
   enforcement loss instead of an error. Measured by Track B on this tree (Linux/WSL2,
   Python 3.11, median of 20 `get()` calls on the last id in a store of N workspaces; recorded
   under Track B in `outputs/OPEN-ITEMS-REGISTER.md`): JSON `get()` took 0.24 ms at N=1,

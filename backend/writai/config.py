@@ -30,7 +30,24 @@ def _load_env() -> str:
 
 
 DOTENV_PATH = _load_env()
-_ENVIRONMENT = os.getenv("WRITAI_ENV", "development")
+# Fail closed: with no WRITAI_ENV in the shell or in `.env`, a process is treated as a
+# production deployment, so the secret guards below are on. The local entry points
+# (`make demo`, `make stack`, `make authority|agent|executor`, scripts/run_*.sh, the
+# scripts/demo/ harness and the test suite) set WRITAI_DEFAULT_ENV=development, which
+# applies only when WRITAI_ENV itself is absent: an explicit WRITAI_ENV, including one
+# from `.env`, always wins.
+DEFAULT_ENVIRONMENT = "production"
+
+
+def _resolve_environment() -> str:
+    explicit = (os.getenv("WRITAI_ENV") or "").strip()
+    if explicit:
+        return explicit
+    local_default = (os.getenv("WRITAI_DEFAULT_ENV") or "").strip()
+    return local_default or DEFAULT_ENVIRONMENT
+
+
+_ENVIRONMENT = _resolve_environment()
 _GRAPH_BACKEND = os.getenv("WRITAI_GRAPH_BACKEND", "memory")
 DEFAULT_AUTHORITY_THRESHOLD = 0.75
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"

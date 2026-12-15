@@ -185,6 +185,45 @@ def test_each_service_refuses_to_import_in_production_on_the_default_secret(
     assert "WRITAI_GRANT_SECRET" in completed.stderr
 
 
+_PRINT_ENV = "from writai.config import settings; print(settings.env)"
+
+
+def test_an_unset_environment_fails_closed_to_production() -> None:
+    """No WRITAI_ENV anywhere means production, so the secret guard is on (DECISIONS #11).
+
+    Both variables are pinned to the empty string so a developer's .env or shell cannot
+    supply one; load_dotenv never overrides a variable that is already present.
+    """
+
+    completed = _fresh_python(_PRINT_ENV, WRITAI_ENV="", WRITAI_DEFAULT_ENV="")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "production"
+    assert config.DEFAULT_ENVIRONMENT not in config.DEMO_ENVIRONMENTS
+
+
+@pytest.mark.parametrize("service", ["authority_api", "agent_api", "executor_api"])
+def test_each_service_refuses_to_start_on_the_default_secret_without_an_environment(
+    service: str,
+) -> None:
+    completed = _fresh_python(
+        f"import writai.services.{service}", WRITAI_ENV="", WRITAI_DEFAULT_ENV=""
+    )
+
+    assert completed.returncode != 0, completed.stdout
+    assert "WRITAI_GRANT_SECRET" in completed.stderr
+
+
+def test_the_local_entry_point_default_applies_only_when_writai_env_is_unset() -> None:
+    local = _fresh_python(_PRINT_ENV, WRITAI_ENV="", WRITAI_DEFAULT_ENV="development")
+    explicit = _fresh_python(
+        _PRINT_ENV, WRITAI_ENV="production", WRITAI_DEFAULT_ENV="development"
+    )
+
+    assert local.stdout.strip() == "development", local.stderr
+    assert explicit.stdout.strip() == "production", explicit.stderr
+
+
 def test_an_empty_grant_secret_falls_back_to_the_demo_default() -> None:
     """A copied .env.example leaves the variable set but empty; that must not crash a demo."""
 

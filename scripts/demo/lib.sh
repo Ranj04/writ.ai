@@ -139,6 +139,11 @@ else
 fi
 export WRITAI_HOOK_API_KEY
 
+# The demo harness is a local development entry point. config.py treats an unset
+# WRITAI_ENV as production; this fills in development only when WRITAI_ENV is not
+# set in the shell or in .env, so an explicit WRITAI_ENV still wins.
+export WRITAI_DEFAULT_ENV="${WRITAI_DEFAULT_ENV:-development}"
+
 # --------------------------------------------------------------------------- #
 # Output — legible from fifteen feet, so short lines and no dense logs
 # --------------------------------------------------------------------------- #

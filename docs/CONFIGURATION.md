@@ -46,6 +46,15 @@ two things that matter:
 
 Set `WRITAI_ENV=production` for anything reachable by anyone you do not trust.
 
+**An unset `WRITAI_ENV` is `production`.** It fails closed: a service started with no
+`WRITAI_ENV` in the shell or in `.env` refuses to boot on the demo signing secret, and
+demo reset stays off. The local entry points — `make demo`, `make test`, `make check`,
+`make stack`, `make authority|agent|executor`, `scripts/run_*.sh`, the `scripts/demo/`
+harness and the test suite's `conftest.py` — set `WRITAI_DEFAULT_ENV=development`, which
+is used only when `WRITAI_ENV` itself is absent. An explicit `WRITAI_ENV`, including one
+from `.env`, always wins, so `.env.example`'s `WRITAI_ENV=development` keeps a copied
+`.env` working and `WRITAI_ENV=production` in `.env` is never overridden by `make`.
+
 ## Where variables are read
 
 Almost everything flows through the frozen `Settings` dataclass in

@@ -75,6 +75,9 @@ def main(argv: list[str]) -> int:
             f"      export {OPT_IN_ENV}=1\n"
         )
 
+    # The opt-in above declares a demo machine. config.py treats an unset WRITAI_ENV
+    # as production; this applies only when WRITAI_ENV is absent from the shell and .env.
+    os.environ.setdefault("WRITAI_DEFAULT_ENV", "development")
     # Imported after the gate so a refusal costs nothing and touches no state.
     from writai.domain import utc_now
     from writai.hashing import stable_hash
