@@ -8,12 +8,14 @@
 
 ## Fastest start
 
-Requires Python 3.11+.
+Requires Python 3.11+ and Node 22+ (`frontend/.npmrc` sets `engine-strict`, so an older
+Node fails at install with a clear message instead of later in `make check`).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 pip install -e ".[dev]"
+npm --prefix frontend ci   # needed by make check (vitest, tsc, Vite build)
 make demo   # zero configuration; prints the six-stage proof (~0.1 seconds measured)
 make check  # full gate: pytest, ruff, mypy, compileall, vitest, tsc, Vite build (~32.7 seconds measured)
 ```
@@ -208,7 +210,7 @@ Then run the frontend:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 

@@ -25,7 +25,7 @@ if ! "$STACK_PYTHON" -c "import fastapi, uvicorn" >/dev/null 2>&1; then
 fi
 
 if [[ ! -d "frontend/node_modules" ]]; then
-  echo "Frontend dependencies are missing. Run: npm --prefix frontend install" >&2
+  echo "Frontend dependencies are missing. Run: npm --prefix frontend ci" >&2
   exit 1
 fi
 
