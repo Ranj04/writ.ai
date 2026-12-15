@@ -8,7 +8,7 @@
 
 ## Fastest start
 
-Requires Python 3.11+ and Node 22+ (`frontend/.npmrc` sets `engine-strict`, so an older
+Requires Python 3.11+ and Node 22.22.2+ (or 24.15+; `frontend/.npmrc` sets `engine-strict`, so an older
 Node fails at install with a clear message instead of later in `make check`).
 
 ```bash
