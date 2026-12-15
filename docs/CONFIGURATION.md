@@ -31,6 +31,11 @@ Rotating it invalidates every in-flight grant and every stored escalation grant,
 three services must restart together. There is no key id in the token, so there is no
 overlap window. That is a known limit, not an oversight.
 
+The same guard refuses the published Neo4j password (`writai-demo`, from
+`docker-compose.yml` and `.env.example`) or an empty `NEO4J_PASSWORD` outside a demo
+environment when `WRITAI_GRAPH_BACKEND=neo4j`. `docker-compose.yml` publishes Neo4j on
+`127.0.0.1` only and takes its password from `NEO4J_PASSWORD` when set.
+
 ## What `WRITAI_ENV` changes
 
 More than logging. `DEMO_ENVIRONMENTS` (`development`, `demo`, `local`, `test`) decides

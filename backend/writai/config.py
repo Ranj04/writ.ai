@@ -320,3 +320,18 @@ def require_production_secrets(config: Settings | None = None) -> None:
             f"WRITAI_ENV={active.env!r} has a WRITAI_GRANT_SECRET shorter than "
             f"{MIN_GRANT_SECRET_LENGTH} characters. Generate one with: {generate}"
         )
+    # The Neo4j password published in docker-compose.yml and .env.example is as public
+    # as the demo signing secret: refuse it, or an empty one, when Neo4j holds the graph.
+    if active.graph_backend.strip().lower() == "neo4j":
+        neo4j_password = active.neo4j_password.strip()
+        if not neo4j_password or neo4j_password == DEFAULT_NEO4J_PASSWORD:
+            raise RuntimeError(
+                f"WRITAI_ENV={active.env!r} uses the Neo4j graph backend with the published "
+                f"default or an empty NEO4J_PASSWORD. Set a private one, for example: "
+                f"{generate}"
+            )
+
+
+# Matches the `Settings.neo4j_password` default, docker-compose.yml and .env.example.
+# Defined after the guard so the line citations of everything above stay stable.
+DEFAULT_NEO4J_PASSWORD = "writai-demo"

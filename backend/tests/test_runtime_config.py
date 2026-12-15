@@ -433,3 +433,47 @@ def test_agent_hexclave_factories_use_configured_transport_controls(
     assert api_key_resolver_arguments[0]["api_url"] == (
         "https://verified.hexclave.example/api/v1"
     )
+
+
+@pytest.mark.parametrize("password", [config.DEFAULT_NEO4J_PASSWORD, "", "   "])
+def test_production_refuses_the_published_neo4j_password(password: str) -> None:
+    production = replace(
+        Settings(),
+        env="production",
+        grant_secret="x" * config.MIN_GRANT_SECRET_LENGTH + "-private",
+        graph_backend="neo4j",
+        neo4j_password=password,
+    )
+
+    with pytest.raises(RuntimeError, match="NEO4J_PASSWORD"):
+        config.require_production_secrets(production)
+
+
+def test_neo4j_password_guard_spares_dev_and_the_memory_backend() -> None:
+    real_secret = "x" * config.MIN_GRANT_SECRET_LENGTH + "-private"
+    config.require_production_secrets(
+        replace(
+            Settings(),
+            env="development",
+            graph_backend="neo4j",
+            neo4j_password=config.DEFAULT_NEO4J_PASSWORD,
+        )
+    )
+    config.require_production_secrets(
+        replace(
+            Settings(),
+            env="production",
+            grant_secret=real_secret,
+            graph_backend="memory",
+            neo4j_password=config.DEFAULT_NEO4J_PASSWORD,
+        )
+    )
+    config.require_production_secrets(
+        replace(
+            Settings(),
+            env="production",
+            grant_secret=real_secret,
+            graph_backend="neo4j",
+            neo4j_password="a-private-neo4j-password",
+        )
+    )

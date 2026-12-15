@@ -2,11 +2,12 @@ services:
   neo4j:
     image: neo4j:5-community
     container_name: writai-neo4j
+    # Loopback only: the default password below is published in this repository.
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     environment:
-      NEO4J_AUTH: neo4j/writai-demo
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-writai-demo}
     volumes:
       - writai_neo4j_data:/data
 
