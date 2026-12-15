@@ -14,7 +14,7 @@
     "typecheck": "tsc -b --pretty false"
   },
   "dependencies": {
-    "@hexclave/react": "^1.0.66",
+    "@hexclave/react": "^1.0.139",
     "@tesseract.js-data/eng": "^1.0.0",
     "mammoth": "^1.12.2",
     "pdfjs-dist": "^6.3.289",
@@ -28,10 +28,10 @@
     "@types/react": ">=18 <20",
     "@types/react-dom": ">=18 <20",
     "@vitejs/plugin-react": "^6.1.1",
-    "jsdom": "^30.0.1",
+    "jsdom": "^30.1.3",
     "typescript": ">=5 <8",
-    "vite": "^8.2.2",
+    "vite": "^8.4.3",
     "vite-plugin-static-copy": "^4.1.1",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   }
 }
