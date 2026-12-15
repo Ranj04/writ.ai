@@ -16,18 +16,18 @@
   "dependencies": {
     "@hexclave/react": "^1.0.139",
     "@tesseract.js-data/eng": "^1.0.0",
-    "mammoth": "^1.12.2",
-    "pdfjs-dist": "^6.3.289",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
     "react": ">=18 <20",
     "react-dom": ">=18 <20",
     "tesseract.js": "^7.0.0",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@types/react": ">=18 <20",
     "@types/react-dom": ">=18 <20",
-    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
     "typescript": ">=5 <8",
     "vite": "^8.4.3",
